@@ -3,7 +3,8 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 
 export default defineConfig({
-  base: '/Portofolio/',
+  // Relative URLs work both on the custom domain and the GitHub Pages project path.
+  base: './',
   plugins: [react()],
   resolve: {
     alias: [
