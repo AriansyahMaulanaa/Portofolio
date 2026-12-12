@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import {
   ArrowDownRight,
   ArrowRight,
@@ -19,7 +19,6 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { Starfield } from '@/components/Starfield'
 import { portfolioLinks, projectLinks } from '@/data/portfolio'
 
 type NavItem = { href: string; label: string }
@@ -29,7 +28,6 @@ const NAV_ITEMS: NavItem[] = [
   { href: '#projects', label: 'Proyek' },
   { href: '#skills', label: 'Keahlian' },
   { href: '#experience', label: 'Pengalaman' },
-  { href: '#contact', label: 'Kontak' },
 ]
 
 const SKILL_GROUPS: { title: string; icon: LucideIcon; items: string[] }[] = [
@@ -106,14 +104,21 @@ function ProjectLink({ href, children }: { href: string; children: ReactNode }) 
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuToggle = useRef<HTMLButtonElement>(null)
   const cvAvailable = isAvailableHref(portfolioLinks.cv)
+  const cvHref = portfolioLinks.cv.startsWith('/')
+    ? `${import.meta.env.BASE_URL}${portfolioLinks.cv.slice(1)}`
+    : portfolioLinks.cv
 
   return (
     <div className="site-shell">
-      <Starfield />
       <a className="skip-link" href="#main">Lewati ke konten</a>
 
-      <header className="site-header">
+      <header className="site-header" onKeyDown={event => {
+        if (event.key !== 'Escape' || !menuOpen) return
+        setMenuOpen(false)
+        menuToggle.current?.focus()
+      }}>
         <div className="nav-wrap">
           <a className="brand" href="#top" aria-label="Ariansyah Maulana, ke beranda">
             <span className="brand-mark" aria-hidden="true"><span /></span>
@@ -121,6 +126,7 @@ export default function App() {
           </a>
 
           <button
+            ref={menuToggle}
             className="menu-toggle"
             type="button"
             aria-label={menuOpen ? 'Tutup navigasi' : 'Buka navigasi'}
@@ -142,17 +148,17 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <section className="hero section-wrap" id="top" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow hero-eyebrow"><span className="status-dot" /> Software development · web, mobile & sistem operasional</p>
+            <p className="eyebrow hero-eyebrow">Software development · web, mobile & sistem operasional</p>
             <h1 id="hero-title">Ariansyah<br /><span>Maulana</span></h1>
             <p className="hero-lead">Saya menghubungkan kebutuhan operasional dengan pengembangan website, aplikasi mobile, dan sistem bisnis.</p>
             <p className="hero-description">Mahasiswa S1 Teknik Informatika dengan pengalaman empat tahun di operasional Bandara Soekarno-Hatta. Saat ini merintis Aksara dan mengembangkan Arian System, platform manajemen operasional.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#projects">Lihat Proyek <ArrowDownRight size={17} aria-hidden="true" /></a>
               {cvAvailable ? (
-                <a className="button button-secondary" href={portfolioLinks.cv} download>
+                <a className="button button-secondary" href={cvHref} download>
                   Unduh CV <Download size={16} aria-hidden="true" />
                 </a>
               ) : (
@@ -164,17 +170,14 @@ export default function App() {
                 </div>
               )}
             </div>
-            <a className="hero-scroll" href="#about"><span /> Gulir untuk mengenal lebih jauh</a>
           </div>
 
           <div className="hero-art" aria-hidden="true">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="orbit-core"><span className="core-star">✳</span></div>
-            <span className="orbit-node node-one" />
-            <span className="orbit-node node-two" />
-            <span className="orbit-label label-top">OPERATIONS</span>
-            <span className="orbit-label label-bottom">DIGITAL SYSTEMS</span>
+            <div className="starfield" />
+            <div className="orbit orbit-outer" />
+            <div className="orbit orbit-back" />
+            <div className="orbit-core" />
+            <div className="orbit orbit-front" />
             <div className="art-caption"><span className="caption-line" /> Memahami alur. Merancang sistem.</div>
           </div>
         </section>
@@ -197,7 +200,6 @@ export default function App() {
                   <li key={item}><Check size={15} aria-hidden="true" /> {item}</li>
                 ))}
               </ul>
-              <span className="card-orbit" aria-hidden="true" />
             </aside>
           </div>
         </section>
@@ -241,14 +243,13 @@ export default function App() {
 
               <div className="system-screenshots" aria-label="Cuplikan antarmuka Arian System dari proyek">
                 <figure className="screenshot screenshot-main">
-                  <img src={`${import.meta.env.BASE_URL}images/arian-system/display-management.png`} alt="Tangkapan layar halaman pengelolaan perangkat display Arian System" loading="lazy" />
+                  <img src={`${import.meta.env.BASE_URL}images/arian-system/display-management.png`} alt="Tangkapan layar halaman pengelolaan perangkat display Arian System" width={1440} height={900} loading="lazy" />
                   <figcaption>Antarmuka web · pengelolaan display</figcaption>
                 </figure>
                 <figure className="screenshot screenshot-mobile">
-                  <img src={`${import.meta.env.BASE_URL}images/arian-system/pos-mobile.png`} alt="Tangkapan layar aplikasi kasir Arian System pada ponsel" loading="lazy" />
+                  <img src={`${import.meta.env.BASE_URL}images/arian-system/pos-mobile.png`} alt="Tangkapan layar aplikasi kasir Arian System pada ponsel" width={390} height={844} loading="lazy" />
                   <figcaption>Aplikasi kasir · mobile</figcaption>
                 </figure>
-                <span className="screenshot-note"><span /> Tangkapan layar dari proyek</span>
               </div>
             </div>
 
@@ -270,10 +271,7 @@ export default function App() {
 
           <div className="project-grid">
             <article className="project-card" aria-labelledby="travel-title">
-              <div className="project-card-top"><span className="project-kicker">Website informasi</span><ArrowUpRight size={17} aria-hidden="true" /></div>
-              <div className="image-placeholder" aria-label="Tempat untuk screenshot asli website travel">
-                <span className="placeholder-orbit" aria-hidden="true" /><span>Screenshot asli<br />belum ditambahkan</span>
-              </div>
+              <div className="project-card-top"><span className="project-kicker">Website informasi</span></div>
               <div className="project-card-copy">
                 <h3 id="travel-title">Website Layanan Travel</h3>
                 <p>Website untuk menampilkan profil dan informasi layanan travel. Deskripsi ini tidak mengasumsikan fitur booking, pembayaran, atau integrasi API.</p>
@@ -283,10 +281,7 @@ export default function App() {
             </article>
 
             <article className="project-card" aria-labelledby="portfolio-title">
-              <div className="project-card-top"><span className="project-kicker">Proyek pribadi</span><ArrowUpRight size={17} aria-hidden="true" /></div>
-              <div className="image-placeholder" aria-label="Tempat untuk screenshot portofolio">
-                <span className="placeholder-orbit placeholder-orbit-two" aria-hidden="true" /><span>Screenshot portofolio<br />dapat ditambahkan di sini</span>
-              </div>
+              <div className="project-card-top"><span className="project-kicker">Proyek pribadi</span></div>
               <div className="project-card-copy">
                 <h3 id="portfolio-title">Website Portofolio</h3>
                 <p>Portofolio pribadi yang merangkum profil, proyek, keahlian, pengalaman, dan kontak dengan tata letak responsif.</p>
@@ -295,7 +290,6 @@ export default function App() {
               </div>
             </article>
           </div>
-          <p className="project-note">Screenshot untuk website travel dan portofolio belum tersedia. Tempat di atas adalah penanda, bukan gambar produk.</p>
         </section>
 
         <section className="content-section section-wrap" id="skills" aria-labelledby="skills-title">
@@ -348,7 +342,6 @@ export default function App() {
         </section>
 
         <section className="contact-section section-wrap" id="contact" aria-labelledby="contact-title">
-          <div className="contact-orbit" aria-hidden="true"><span /></div>
           <div className="contact-content">
             <div className="section-heading-label"><span className="section-number">05</span><span className="eyebrow">Kontak</span></div>
             <h2 id="contact-title">Mari berbicara tentang<br /><span>sistem yang lebih baik.</span></h2>
@@ -361,7 +354,7 @@ export default function App() {
                 <a className="button button-secondary" key={label} href={href} target="_blank" rel="noreferrer"><Icon size={16} aria-hidden="true" /> {label} <ArrowUpRight size={14} aria-hidden="true" /></a>
               ))}
             </div>
-            <div className="contact-domain"><span className="status-dot" /> arianstars.web.id</div>
+            <div className="contact-domain">arianstars.web.id</div>
           </div>
         </section>
       </main>
